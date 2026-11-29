@@ -4,30 +4,401 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#f4f5ef">
+  <meta name="theme-color" content="#f8fbff">
+  <meta name="description" content="かざま隊の集いの場 公式サイトは現在準備中です。">
   <title>Coming Soon | かざま隊の集いの場</title>
   <style>
-    :root{color-scheme:light;--ink:#172b2d;--muted:#64716a;--green:#477b57;--paper:#f4f5ef;--line:#d9dfd6}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
-    main{width:min(100%,720px);padding:clamp(28px,7vw,68px);border:1px solid var(--line);background:#fff;box-shadow:0 24px 70px #172b2d0c}
-    .mark{display:inline-grid;place-items:center;width:46px;height:46px;margin-bottom:34px;border-radius:50%;background:#e7efe4;color:var(--green);font-size:23px}
-    .eyebrow{margin:0 0 14px;color:var(--green);font-size:11px;font-weight:700;letter-spacing:.2em}
-    h1{margin:0;font-size:clamp(42px,9vw,72px);font-weight:600;letter-spacing:-.055em;line-height:1.05}
-    .jp{margin:20px 0 0;font-size:19px;font-weight:600}
-    .description{max-width:440px;margin:12px 0 0;color:var(--muted);font-size:14px;line-height:2}
-    .rule{width:56px;height:2px;margin:34px 0 18px;background:var(--green)}
-    footer{color:var(--muted);font-size:11px;letter-spacing:.04em}
+    :root {
+      color-scheme: light;
+      --ink: #18263d;
+      --muted: #718096;
+      --blue: #668ff2;
+      --cyan: #7dd9e8;
+      --violet: #a99af5;
+      --line: #e8edf6;
+      --paper: #f8fbff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 28px 18px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 15%, #eaf4ff 0, transparent 34%),
+        radial-gradient(ellipse at 88% 82%, #f1edff 0, transparent 32%),
+        linear-gradient(135deg, #fbfdff 0%, var(--paper) 52%, #fff 100%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: 0;
+      width: min(56vw, 620px);
+      aspect-ratio: 1;
+      border: 1px solid #dce8fa80;
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    body::before {
+      top: -34%;
+      right: -17%;
+      animation: slow-orbit 34s linear infinite;
+    }
+
+    body::after {
+      bottom: -48%;
+      left: -20%;
+      width: min(68vw, 760px);
+      border-color: #e5ddff70;
+      animation: slow-orbit 44s linear infinite reverse;
+    }
+
+    .ambient {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient span {
+      position: absolute;
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8cc9ff, #b8a8ff);
+      opacity: .45;
+      filter: blur(.2px);
+      animation: drift 9s ease-in-out infinite;
+    }
+
+    .ambient span:nth-child(1) { top: 18%; left: 13%; animation-delay: -2s; }
+    .ambient span:nth-child(2) { top: 28%; right: 16%; width: 5px; height: 5px; animation-delay: -5s; }
+    .ambient span:nth-child(3) { bottom: 21%; left: 21%; width: 4px; height: 4px; animation-delay: -7s; }
+    .ambient span:nth-child(4) { right: 24%; bottom: 17%; width: 9px; height: 9px; animation-delay: -3s; }
+    .ambient span:nth-child(5) { top: 68%; right: 8%; width: 4px; height: 4px; animation-delay: -1s; }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 760px);
+      padding: clamp(38px, 7vw, 76px) clamp(24px, 8vw, 84px) 34px;
+      overflow: hidden;
+      border: 1px solid #e5ebf5;
+      border-radius: 30px;
+      background: #ffffffd9;
+      box-shadow: 0 30px 90px #4d6c9912, 0 4px 18px #4d6c9908;
+      text-align: center;
+      backdrop-filter: blur(18px);
+      animation: card-arrive .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    main::before {
+      position: absolute;
+      top: 0;
+      left: 12%;
+      width: 76%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #9fc8ff, #c1b3ff, transparent);
+      content: "";
+    }
+
+    .visual {
+      position: relative;
+      display: grid;
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 32px;
+      place-items: center;
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 0;
+      border: 1px solid #dce8fb;
+      border-radius: 50%;
+      animation: slow-orbit 18s linear infinite;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .orbit::before {
+      top: 10px;
+      left: 18px;
+      background: #8bc9ec;
+      box-shadow: 0 0 14px #8bc9ec99;
+    }
+
+    .orbit::after {
+      right: 4px;
+      bottom: 30px;
+      width: 6px;
+      height: 6px;
+      background: #aa9cf5;
+      box-shadow: 0 0 14px #aa9cf599;
+    }
+
+    .emblem {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      place-items: center;
+      border: 1px solid #ffffff;
+      border-radius: 25px;
+      background: linear-gradient(145deg, #eaf6ff, #f0edff);
+      box-shadow: 0 12px 32px #8daee52b, inset 0 1px 0 #fff;
+      color: #648de2;
+      font-size: 34px;
+      font-weight: 600;
+      animation: emblem-float 4s ease-in-out infinite;
+      transform: rotate(-7deg);
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      color: #7892bd;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .28em;
+    }
+
+    h1 {
+      margin: 0;
+      color: #1d2c45;
+      font-size: clamp(46px, 9vw, 76px);
+      font-weight: 650;
+      letter-spacing: -.065em;
+      line-height: .98;
+    }
+
+    h1 span {
+      display: inline-block;
+      background: linear-gradient(100deg, #638fe9 10%, #7bbddc 52%, #a18de9 92%);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .jp {
+      margin: 24px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .description {
+      max-width: 420px;
+      margin: 13px auto 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    .interaction {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      margin-top: 30px;
+    }
+
+    .wind-button {
+      position: relative;
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 22px;
+      overflow: hidden;
+      border: 1px solid #dce7fa;
+      border-radius: 999px;
+      background: linear-gradient(105deg, #f5faff, #f8f6ff);
+      box-shadow: 0 5px 16px #8ca9d51c, inset 0 1px 0 #fff;
+      color: #5578b8;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wind-button:hover {
+      transform: translateY(-3px);
+      border-color: #c7d8f5;
+      box-shadow: 0 10px 24px #8ca9d52b, inset 0 1px 0 #fff;
+    }
+
+    .wind-button:active { transform: translateY(1px) scale(.96); }
+
+    .wind-button:focus-visible {
+      outline: 3px solid #9bbcff;
+      outline-offset: 4px;
+    }
+
+    .wind-icon {
+      display: inline-block;
+      font-size: 16px;
+      transition: transform .45s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .wind-button:hover .wind-icon { transform: translateX(4px) rotate(-12deg); }
+
+    .hint {
+      min-height: 18px;
+      margin: 0;
+      color: #9aa8bc;
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+
+    .gust {
+      position: absolute;
+      z-index: 2;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #8fc5ee;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: gust-pop .7s ease-out forwards;
+    }
+
+    .gust:nth-child(even) { border-color: #b3a2f4; }
+
+    footer {
+      margin-top: 38px;
+      color: #9aa7b9;
+      font-size: 10px;
+      letter-spacing: .06em;
+    }
+
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(18px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes slow-orbit { to { transform: rotate(360deg); } }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(12px, -18px, 0); }
+    }
+
+    @keyframes emblem-float {
+      0%, 100% { transform: translateY(0) rotate(-7deg); }
+      50% { transform: translateY(-7px) rotate(-3deg); }
+    }
+
+    @keyframes gust-pop {
+      from { opacity: .85; transform: translate(-50%, -50%) scale(.35); }
+      to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.4); }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 16px; }
+      main { border-radius: 24px; }
+      .visual { width: 100px; height: 100px; margin-bottom: 27px; }
+      .emblem { width: 68px; height: 68px; border-radius: 22px; }
+      .description { font-size: 12px; }
+      footer { margin-top: 30px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="ambient" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
   <main>
-    <div class="mark" aria-hidden="true">風</div>
+    <div class="visual" aria-hidden="true">
+      <div class="orbit"></div>
+      <div class="emblem">風</div>
+    </div>
+
     <p class="eyebrow">KAZAMATAI COMMUNITY</p>
-    <h1>Coming<br>Soon.</h1>
+    <h1>Coming<br><span>Soon.</span></h1>
     <p class="jp">かざま隊の集いの場</p>
-    <p class="description">公式サイトは現在準備中です。公開まで、もうしばらくお待ちください。</p>
-    <div class="rule"></div>
+    <p class="description">
+      ただいま、公式サイトを準備しています。<br>
+      新しい居場所が生まれるまで、もう少しだけお待ちください。
+    </p>
+
+    <div class="interaction">
+      <button class="wind-button" id="wind-button" type="button">
+        <span class="wind-icon" aria-hidden="true">✧</span>
+        風をおこしてみる
+      </button>
+      <p class="hint" id="wind-hint" aria-live="polite">タップすると、ちょっとした風が吹きます。</p>
+    </div>
+
     <footer>© 2025–2026 かざま隊の集いの場</footer>
   </main>
+
+  <script>
+    const button = document.getElementById('wind-button');
+    const hint = document.getElementById('wind-hint');
+    const messages = [
+      'いい風が吹きました。',
+      'その調子。公開準備も進行中です。',
+      '風向き良好。もう少しだけお待ちください。',
+      'ひと休みも大切です。ゆっくりお待ちください。',
+      '新しい景色まで、あと少し。'
+    ];
+    let messageIndex = 0;
+
+    button.addEventListener('click', () => {
+      const bounds = button.getBoundingClientRect();
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height / 2;
+
+      for (let i = 0; i < 7; i += 1) {
+        const particle = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / 7;
+        const distance = 34 + (i % 3) * 13;
+        particle.className = 'gust';
+        particle.style.left = centerX + 'px';
+        particle.style.top = centerY + 'px';
+        particle.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+        particle.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+        document.body.appendChild(particle);
+        particle.addEventListener('animationend', () => particle.remove(), { once: true });
+      }
+
+      messageIndex = (messageIndex + 1) % messages.length;
+      hint.textContent = messages[messageIndex];
+      button.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(.94)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+        { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }
+      );
+    });
+  </script>
 </body>
 </html>
