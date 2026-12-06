@@ -6,7 +6,7 @@ Cloudflare Workers/Vite を使う公開HP、Cloudflare Workers + D1 のニュー
 
 - `public-site/` — 公開HP (`https://kgp.suiten.site`)
 - `api/` — Cloudflare Worker API + D1
-- `/home/user/site/kgp-admin/` — 分離された管理UI (`op-kgp.suiten.site`)
+- `/home/user/site/kgp-staff/` — 分離された管理UI (`staff-kgp.suiten.site`)
 - `database/schema.sql` — D1初期スキーマ
 - `docs/DEPLOY.md` — 本番デプロイ手順
 - `docs/CLOUDFLARE_TUNNEL.md` — `/var/www` 不要のTunnel公開手順

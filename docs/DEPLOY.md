@@ -60,7 +60,7 @@ npm run build
 - `KGP_ADMIN_API_KEY=<Cloudflare Workerと同じ秘密鍵>`
 - `KGP_ADMIN_DISCORD_CLIENT_ID=<管理用Discord OAuth Client ID>`
 - `KGP_ADMIN_DISCORD_CLIENT_SECRET=<管理用Discord OAuth Client Secret>`
-- `KGP_ADMIN_DISCORD_REDIRECT_URI=https://op-kgp.suiten.site/discord-callback.php`
+- `KGP_ADMIN_DISCORD_REDIRECT_URI=https://staff-kgp.suiten.site/discord-callback.php`
 - `KGP_PHP_ADMINS_JSON=[{"username":"admin","password_hash":"<password_hash>"}]`
 - `KGP_DISCORD_WHITELIST=["DiscordユーザーID"]`
 
@@ -70,7 +70,7 @@ npm run build
 
 ## 5. 管理画面
 
-`https://op-kgp.suiten.site/` にアクセスするとログイン画面を表示します。
+`https://staff-kgp.suiten.site/` にアクセスするとログイン画面を表示します。
 
 - PHPアカウント
 - Discord OAuth2
