@@ -51,7 +51,7 @@ function HeroArt() {
     <motion.div className="hero-ring" style={{ ['--i' as string]: '19%', ['--c' as string]: 'var(--mint)' }} animate={{ rotate: 360 }} transition={{ duration: 24, repeat: Infinity, ease: 'linear' }} />
     <motion.button className="hero-core" type="button" aria-label="ロゴをタップ" onClick={onPoke}
       whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.88, rotate: -8 }} transition={{ type: 'spring', stiffness: 400, damping: 15 }}>
-      <img src="https://img.suiten.site/Image/kgp-logo.png" alt="" />
+      <img src="https://img.suiten.site/Image/kgp-logo.png" alt="" referrerPolicy="no-referrer" />
     </motion.button>
     <motion.span className="hero-chip glass" style={{ top: '8%', left: '2%' }} animate={{ y: [0, -10, 0] }} transition={{ duration: 5, repeat: Infinity }}><i>✳</i> YOUR PLACE</motion.span>
     <motion.span className="hero-chip glass" style={{ top: '46%', right: '-2%' }} animate={{ y: [0, 12, 0] }} transition={{ duration: 6, repeat: Infinity }}>CONNECT <i>↗</i></motion.span>

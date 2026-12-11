@@ -36,7 +36,15 @@ Cloudflare Workers/Vite を使う公開HP、Cloudflare Workers + D1 のニュー
 - `/server` は `public-site/src/pages/server.tsx`
 - `/news` と `/news/:slug` は `public-site/src/pages/news.tsx`、`article.tsx`
 - `/contact` は `public-site/src/pages/contact.tsx`
+- `/iroha`・`/iroha/music`・`/iroha/streams` は `public-site/src/pages/iroha*.tsx`（楽曲データは `public-site/src/data/irohaMusic.ts`）
 - 表示文言は `public-site/src/locales/{ja,en,zh,ko,pt-BR}.json`
-- 共通ナビゲーション、国旗による言語切替、フッターとURLルーティングは `public-site/src/main.tsx`
+- URLルーティングは `public-site/src/main.tsx`、ヘッダー・横から出るナビゲーション・フッターは `public-site/src/components/chrome.tsx`
+- アニメーション部品は `components/ui.tsx`、タップ演出・背景は `components/fx.tsx`、デザイントークンは `styles.css`
+
+レイアウトは端末ごとの固定ブレークポイントではなく、`clamp()`・auto-fit グリッド・コンテナクエリでウィンドウ比率に追従します。
+
+### Discordログイン（Member Dash）
+
+ログインボタンは `https://dash.official-kgp.com/auth/login`（`VITE_DASH_LOGIN_URL` で上書き可）へ遷移し、OAuth とセッションは [Member-dash](https://github.com/official-kgp/Member-dash) 側の Worker が処理します。
 
 ページ文章の変更は対応するJSONの値を編集します。レイアウトや挙動の変更は各TSXページで行います。

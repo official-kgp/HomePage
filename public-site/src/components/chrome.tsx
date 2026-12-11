@@ -70,7 +70,7 @@ export function Header({ route, copy, language, onLanguageChange }: HeaderProps)
   return <header className="site-header">
     <motion.div className="header-bar glass" initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8, ease }}>
       <a className="brand" href="/" aria-label={copy.siteName}>
-        <motion.img src={logo} alt="" whileHover={{ rotate: 18 }} whileTap={{ scale: 0.8, rotate: -30 }} />
+        <motion.img src={logo} alt="" referrerPolicy="no-referrer" whileHover={{ rotate: 18 }} whileTap={{ scale: 0.8, rotate: -30 }} />
         <span className="brand-text"><strong>{copy.siteName}</strong><small>OFFICIAL COMMUNITY PORTAL</small></span>
       </a>
       <nav className="header-quick" aria-label="クイックリンク">
@@ -144,7 +144,7 @@ export function Footer({ copy }: { copy: Copy }) {
     <div className="wrap">
       <div className="footer-grid">
         <div className="footer-brand">
-          <a className="brand" href="/"><img src={logo} alt="" /><span className="brand-text"><strong>{copy.siteName}</strong><small>KAZAMATAI GATHERING PLACE</small></span></a>
+          <a className="brand" href="/"><img src={logo} alt="" referrerPolicy="no-referrer" /><span className="brand-text"><strong>{copy.siteName}</strong><small>KAZAMATAI GATHERING PLACE</small></span></a>
           <p>{copy.footer.footerDescription1}</p>
           <p>{copy.footer.footerDescription2}</p>
         </div>
@@ -187,7 +187,7 @@ export function OpeningScreen() {
       exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 0.7, ease }} style={{ clipPath: 'inset(0 0 0% 0)' }}>
       <div className="fx-grid" />
       <motion.div className="opening-core" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease }}>
-        <div className="opening-logo"><img src={logo} alt="" /></div>
+        <div className="opening-logo"><img src={logo} alt="" referrerPolicy="no-referrer" /></div>
         <p className="opening-name">KAZAMATAI GATHERING PLACE</p>
         <div className="opening-bar"><motion.span initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.4, ease }} /></div>
       </motion.div>
