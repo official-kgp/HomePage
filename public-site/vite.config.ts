@@ -5,6 +5,6 @@ export default defineConfig({
 	plugins: [react()],
 	publicDir: '../img',
 	preview: {
-		allowedHosts: ['kgp.suiten.site'],
+		allowedHosts: ['official-kgp.com'],
 	},
 });
