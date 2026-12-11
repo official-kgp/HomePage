@@ -1,3 +1,4 @@
+import { LegalLayout } from '../components/legal';
 const sections = [
   ['1. 基本方針', 'KGPは、利用者のプライバシーを尊重し、取得する情報をサービスの提供・維持・安全確保・お問い合わせ対応に必要な範囲で取り扱うことを目指します。'],
   ['2. 取得する可能性がある情報', 'お問い合わせフォームに入力された名前、メールアドレス、メッセージ等。サイトの表示言語など、ブラウザー内に保存される設定情報。ウェブサイトやサーバーの運用に伴い、アクセス日時、接続情報、ブラウザー情報等の技術的なログが記録される場合があります。'],
@@ -7,8 +8,12 @@ const sections = [
   ['6. 保存・安全管理', '情報へのアクセスを必要な範囲に限定し、漏えい、滅失、毀損等を防ぐための合理的な安全管理に努めます。保存期間は利用目的や運用上の必要性を踏まえて定め、不要となった情報は適切な方法で削除または処理します。'],
   ['7. Cookie・ブラウザー保存', '本サイトでは、表示言語の選択などのためにブラウザーのローカルストレージを利用します。ブラウザーの設定から保存情報を削除できます。外部サービスが独自にCookie等を使用する場合は、各サービスの説明をご確認ください。'],
   ['8. 開示・訂正・削除等のお問い合わせ', 'ご自身の情報に関するお問い合わせは、contact@kgp.suiten.site までご連絡ください。本人確認や対応可能な範囲を確認したうえで、法令および運用上可能な範囲で対応します。'],
-  ['9. ポリシーの変更', '本ポリシーは、法令やサービス内容の変更に応じて改定することがあります。重要な変更は本サイト等でお知らせします。'],
+  ['9. Discordログイン（KGP Dash）について', 'KGP Dash（dash.official-kgp.com）では、Discordアカウントでのログインに対応しています。ログイン時にはDiscordのOAuth2（identifyスコープ）を利用し、DiscordのユーザーID、ユーザー名、表示名、アバター画像の情報を取得します。これらはログイン状態の維持、ミニゲームのスコア記録・ランキング表示のために利用します。ログイン状態の維持にはCookieを使用します。パスワードやメールアドレスは取得しません。'],
+  ['10. ポリシーの変更', '本ポリシーは、法令やサービス内容の変更に応じて改定することがあります。重要な変更は本サイト等でお知らせします。'],
 ];
 export function PrivacyPage() {
-  return <><section className="subpage-hero subpage-hero-policy"><p className="eyebrow">PRIVACY POLICY / KGP</p><span className="subpage-number">LEGAL 02</span><h1>プライバシーポリシー</h1><p>情報の取り扱いと、プライバシー保護について。</p></section><section className="legal-document"><p className="legal-lead">KGPは、利用者の情報を適切に取り扱うことが重要であると考えています。本ポリシーでは、本サイトおよび関連するお問い合わせ窓口での情報の取り扱いについて説明します。</p>{sections.map(([title, body]) => <article key={title}><h2>{title}</h2><p>{body}</p></article>)}<p className="legal-updated">制定・最終更新日：2026年11月26日</p><p className="legal-notice">※ 現在の実際のログ保存、アクセス解析、フォーム事業者の設定等を運営側で確認し、公開前に必要な追記・修正を行ってください。</p></section></>;
+  return <LegalLayout current="/privacy" kicker="PRIVACY POLICY / KGP" index="L02" title={['プライバシー', 'ポリシー']}
+    lead="情報の取り扱いと、プライバシー保護について。"
+    intro="KGPは、利用者の情報を適切に取り扱うことが重要であると考えています。本ポリシーでは、本サイトおよび関連するお問い合わせ窓口、KGP Dashでの情報の取り扱いについて説明します。"
+    sections={sections} footer={<p className="legal-meta">最終更新日：2026年12月12日</p>} />;
 }

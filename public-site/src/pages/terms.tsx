@@ -1,3 +1,4 @@
+import { LegalLayout } from '../components/legal';
 const sections = [
   ['第1条（適用）', '本規約は、かざま隊の集いの場（以下「KGP」）が提供する公式ウェブサイトおよび関連するコミュニティサービスの利用に関する基本事項を定めるものです。Discord上の利用については、Discordの利用規約およびコミュニティガイドラインも適用されます。'],
   ['第2条（利用条件）', '利用者は、適用される法令および各サービスの利用条件を遵守し、自らの責任でサービスを利用するものとします。未成年の方は、必要に応じて保護者と相談のうえ利用してください。'],
@@ -10,5 +11,8 @@ const sections = [
   ['第9条（お問い合わせ）', '本規約に関するお問い合わせは、公式サイトのお問い合わせページまたは contact@kgp.suiten.site までご連絡ください。'],
 ];
 export function TermsPage() {
-  return <><section className="subpage-hero subpage-hero-policy"><p className="eyebrow">TERMS OF SERVICE / KGP</p><span className="subpage-number">LEGAL 01</span><h1>利用規約</h1><p>かざま隊の集いの場のサービスをご利用いただく際の基本事項です。</p></section><section className="legal-document"><p className="legal-lead">本規約は、KGPのウェブサイトおよび関連コミュニティの利用に関する基本的なルールを示すものです。参加前に内容をご確認ください。</p>{sections.map(([title, body]) => <article key={title}><h2>{title}</h2><p>{body}</p></article>)}<p className="legal-updated">制定・最終更新日：2026年11月26日</p><p className="legal-notice">※ 公開前に、実際の運営主体・各サービスの運用・適用法令に照らして内容を確認してください。</p></section></>;
+  return <LegalLayout current="/terms" kicker="TERMS OF SERVICE / KGP" index="L01" title={['利用規約']}
+    lead="かざま隊の集いの場のサービスをご利用いただく際の基本事項です。"
+    intro="本規約は、KGPのウェブサイトおよび関連コミュニティの利用に関する基本的なルールを示すものです。参加前に内容をご確認ください。"
+    sections={sections} footer={<p className="legal-meta">制定・最終更新日：2026年11月26日</p>} />;
 }

@@ -1,7 +1,10 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { site } from './config/site';
-import { dictionaries, languages, preferredLanguage, type Copy, type Language } from './locales';
+import { dictionaries, preferredLanguage, type Language } from './locales';
+import { Footer, Header, OpeningScreen, type RouteName } from './components/chrome';
+import { Backdrop, TapLayer, useSpotlight } from './components/fx';
 import { ArticlePage } from './pages/article';
 import { ContactPage } from './pages/contact';
 import { FaqPage } from './pages/faq';
@@ -18,13 +21,8 @@ import { ServerPage } from './pages/server';
 import { TermsPage } from './pages/terms';
 import RulePage from './pages/rule';
 import './styles.css';
-import './viewport-guard.css';
 
-type Route =
-  | { name: 'home' } | { name: 'server' } | { name: 'guide' } | { name: 'faq' }
-  | { name: 'news' } | { name: 'article'; slug: string } | { name: 'contact' }
-  | { name: 'rule' } | { name: 'terms' } | { name: 'privacy' }
-  | { name: 'preview' } | { name: 'iroha' } | { name: 'irohaMusic' } | { name: 'irohaStreams' } | { name: 'notFound' };
+type Route = { name: Exclude<RouteName, 'article'> } | { name: 'article'; slug: string };
 
 function resolveRoute(pathname: string): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
@@ -49,183 +47,27 @@ function resolveRoute(pathname: string): Route {
   return { name: 'notFound' };
 }
 
-function OpeningScreen() {
-  const [visible, setVisible] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+function useClientNavigation(onNavigate: (path: string) => void) {
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || sessionStorage.getItem('kgp-opening-seen') === '1') return;
-    setVisible(true);
-    const hide = window.setTimeout(() => setLeaving(true), 1900);
-    const remove = window.setTimeout(() => {
-      setVisible(false);
-      sessionStorage.setItem('kgp-opening-seen', '1');
-    }, 2550);
-    return () => { window.clearTimeout(hide); window.clearTimeout(remove); };
-  }, []);
-  if (!visible) return null;
-  return <div className={leaving ? 'opening-screen is-leaving' : 'opening-screen'} role="status" aria-label="KGP welcome">
-    <div className="opening-noise" /><div className="opening-sweep" />
-    <div className="opening-symbol"><span>K</span><i>✳</i><span>G</span><i>✧</i><span>P</span></div>
-    <p className="opening-name">KAZAMATAI GATHERING PLACE</p><p className="opening-jp">あなたの「好き」で、みんなの居場所を。</p>
-    <div className="opening-loader"><span /></div><small className="opening-coord">COMMUNITY NODE / 001</small>
-  </div>;
-}
-
-function ScrollRevealObserver() {
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const observed = new WeakSet<Element>();
-    let observer: IntersectionObserver | null = null;
-    const reveal = (root: ParentNode) => {
-      const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
-      if (reduced || !('IntersectionObserver' in window)) {
-        nodes.forEach((node) => node.classList.add('is-visible'));
-        return;
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as HTMLElement | null)?.closest('a');
+      if (!anchor || (anchor.target && anchor.target !== '_self') || anchor.hasAttribute('download')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.hash) return;
+      event.preventDefault();
+      if (url.pathname + url.search !== window.location.pathname + window.location.search) {
+        window.history.pushState({}, '', url.pathname + url.search + url.hash);
       }
-      if (!observer) {
-        observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer?.unobserve(entry.target);
-          }
-        }), { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
-      }
-      nodes.forEach((node) => {
-        if (!observed.has(node)) {
-          observed.add(node);
-          observer?.observe(node);
-        }
-      });
+      onNavigate(url.pathname);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
-    reveal(document);
-    const mutation = new MutationObserver((records) => records.forEach((record) => {
-      record.addedNodes.forEach((node) => {
-        if (node instanceof HTMLElement) reveal(node);
-      });
-    }));
-    mutation.observe(document.getElementById('main-content') ?? document.body, { childList: true, subtree: true });
-    return () => { mutation.disconnect(); observer?.disconnect(); };
-  }, []);
-  return null;
-}
-
-function LanguagePicker({ language, copy, onChange }: { language: Language; copy: Copy; onChange: (next: Language) => void }) {
-  return <div className="language-picker" role="group" aria-label={copy.nav.language}>
-    {languages.map((option) => <button aria-label={option.label} aria-pressed={language === option.id}
-      className={language === option.id ? 'language-button is-selected' : 'language-button'}
-      key={option.id} onClick={() => onChange(option.id)} title={option.label} type="button">{option.flag}</button>)}
-  </div>;
-}
-
-function Header({ route, copy, language, onLanguageChange }: { route: Route; copy: Copy; language: Language; onLanguageChange: (next: Language) => void }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const activeIroha = ['iroha', 'irohaMusic', 'irohaStreams'].includes(route.name);
-  const activeServer = ['server', 'guide', 'faq', 'rule'].includes(route.name);
-  const activeCommunity = ['news', 'article', 'contact'].includes(route.name);
-  const activeLegal = ['terms', 'privacy'].includes(route.name);
-  const activeGroup = activeIroha ? 'iroha' : activeServer ? 'server' : activeCommunity ? 'community' : activeLegal ? 'legal' : null;
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup ?? 'iroha');
-
-  useEffect(() => {
-    setExpandedGroup(activeGroup ?? 'iroha');
-  }, [activeGroup]);
-
-  const toggleGroup = (key: string) => setExpandedGroup((current) => current === key ? null : key);
-  const closeMenu = () => setMenuOpen(false);
-  const isExpanded = (key: string) => expandedGroup === key;
-
-  return <header className="site-header">
-    <a className="brand" href="/" aria-label={copy.siteName} onClick={closeMenu}>
-      <img src="https://img.suiten.site/Image/kgp-logo.png" alt="" />
-      <span>{copy.siteName}<small>OFFICIAL COMMUNITY / PORTAL</small></span>
-    </a>
-    <button className={menuOpen ? 'menu-toggle is-open' : 'menu-toggle'} type="button"
-      aria-expanded={menuOpen} aria-controls="site-navigation" aria-label={menuOpen ? copy.common.menuClose : copy.common.menuOpen}
-      onClick={() => setMenuOpen((open) => !open)}>
-      <span /><span />
-    </button>
-    <nav className={menuOpen ? 'site-navigation is-open' : 'site-navigation'} id="site-navigation" aria-label={copy.common.mainNavigation}>
-      <div className="nav-mobile-heading"><span>EXPLORE KGP</span><small>FIND YOUR WAY</small></div>
-
-      <a className={route.name === 'home' ? 'nav-link is-active' : 'nav-link'} href="/"
-        aria-current={route.name === 'home' ? 'page' : undefined} onClick={closeMenu}>
-        <span className="nav-index">00</span><span>{copy.nav.home}</span>
-      </a>
-
-      <div className={activeGroup === 'server' ? 'nav-group is-current' : 'nav-group'}>
-        <button className={activeGroup === 'server' ? 'nav-group-trigger is-active' : 'nav-group-trigger'} type="button"
-          aria-expanded={isExpanded('server')} aria-controls="submenu-server" onClick={() => toggleGroup('server')}>
-          <span><i className="nav-index">01</i>サーバー</span><b className="nav-chevron" aria-hidden="true">›</b>
-        </button>
-        <div className={isExpanded('server') ? 'nav-submenu is-expanded' : 'nav-submenu'} id="submenu-server">
-          <a className={route.name === 'server' ? 'is-current' : undefined} href="/server" onClick={closeMenu} aria-current={route.name === 'server' ? 'page' : undefined}>サーバー紹介 <small>ABOUT KGP</small></a>
-          <a className={route.name === 'guide' ? 'is-current' : undefined} href="/guide" onClick={closeMenu} aria-current={route.name === 'guide' ? 'page' : undefined}>参加ガイド <small>GETTING STARTED</small></a>
-          <a className={route.name === 'faq' ? 'is-current' : undefined} href="/faq" onClick={closeMenu} aria-current={route.name === 'faq' ? 'page' : undefined}>よくある質問 <small>FAQ</small></a>
-          <a className={route.name === 'rule' ? 'is-current' : undefined} href="/rule" onClick={closeMenu} aria-current={route.name === 'rule' ? 'page' : undefined}>コミュニティルール <small>GUIDELINES</small></a>
-        </div>
-      </div>
-
-      <div className={activeGroup === 'iroha' ? 'nav-group is-current' : 'nav-group'}>
-        <button className={activeGroup === 'iroha' ? 'nav-group-trigger is-active' : 'nav-group-trigger'} type="button"
-          aria-expanded={isExpanded('iroha')} aria-controls="submenu-iroha" onClick={() => toggleGroup('iroha')}>
-          <span><i className="nav-index">02</i>風真いろは</span><b className="nav-chevron" aria-hidden="true">›</b>
-        </button>
-        <div className={isExpanded('iroha') ? 'nav-submenu is-expanded' : 'nav-submenu'} id="submenu-iroha">
-          <a className={route.name === 'iroha' ? 'is-current' : undefined} href="/iroha" onClick={closeMenu} aria-current={route.name === 'iroha' ? 'page' : undefined}>プロフィール <small>PROFILE</small></a>
-          <a className={route.name === 'irohaStreams' ? 'is-current' : undefined} href="/iroha/streams" onClick={closeMenu} aria-current={route.name === 'irohaStreams' ? 'page' : undefined}>Video <small>STREAMS & ARCHIVES</small></a>
-          <a className={route.name === 'irohaMusic' ? 'is-current' : undefined} href="/iroha/music" onClick={closeMenu} aria-current={route.name === 'irohaMusic' ? 'page' : undefined}>Music <small>OFFICIAL RELEASES</small></a>
-        </div>
-      </div>
-
-      <div className={activeGroup === 'community' ? 'nav-group is-current' : 'nav-group'}>
-        <button className={activeGroup === 'community' ? 'nav-group-trigger is-active' : 'nav-group-trigger'} type="button"
-          aria-expanded={isExpanded('community')} aria-controls="submenu-community" onClick={() => toggleGroup('community')}>
-          <span><i className="nav-index">03</i>コミュニティ</span><b className="nav-chevron" aria-hidden="true">›</b>
-        </button>
-        <div className={isExpanded('community') ? 'nav-submenu is-expanded' : 'nav-submenu'} id="submenu-community">
-          <a className={['news', 'article'].includes(route.name) ? 'is-current' : undefined} href="/news" onClick={closeMenu} aria-current={['news', 'article'].includes(route.name) ? 'page' : undefined}>お知らせ <small>NEWS & JOURNAL</small></a>
-          <a className={route.name === 'contact' ? 'is-current' : undefined} href="/contact" onClick={closeMenu} aria-current={route.name === 'contact' ? 'page' : undefined}>お問い合わせ <small>CONTACT</small></a>
-        </div>
-      </div>
-
-      <div className={activeGroup === 'legal' ? 'nav-group is-current' : 'nav-group'}>
-        <button className={activeGroup === 'legal' ? 'nav-group-trigger is-active' : 'nav-group-trigger'} type="button"
-          aria-expanded={isExpanded('legal')} aria-controls="submenu-legal" onClick={() => toggleGroup('legal')}>
-          <span><i className="nav-index">04</i>サイト情報</span><b className="nav-chevron" aria-hidden="true">›</b>
-        </button>
-        <div className={isExpanded('legal') ? 'nav-submenu is-expanded' : 'nav-submenu'} id="submenu-legal">
-          <a className={route.name === 'terms' ? 'is-current' : undefined} href="/terms" onClick={closeMenu} aria-current={route.name === 'terms' ? 'page' : undefined}>利用規約 <small>TERMS OF SERVICE</small></a>
-          <a className={route.name === 'privacy' ? 'is-current' : undefined} href="/privacy" onClick={closeMenu} aria-current={route.name === 'privacy' ? 'page' : undefined}>プライバシー <small>PRIVACY POLICY</small></a>
-        </div>
-      </div>
-
-      <div className="nav-bottom">
-        <LanguagePicker language={language} copy={copy} onChange={(next) => { onLanguageChange(next); closeMenu(); }} />
-        <a className="nav-join" href={site.inviteUrl} target="_blank" rel="noreferrer" onClick={closeMenu}>Discordに参加 <b>↗</b></a>
-      </div>
-    </nav>
-    {menuOpen && <button className="nav-scrim" aria-label="メニューを閉じる" onClick={closeMenu} type="button" />}
-  </header>;
-}
-function Footer({ copy }: { copy: Copy }) {
-  return <footer className="site-footer">
-    <div className="footer-main">
-      <div><img className="logo" src="https://img.suiten.site/Image/kgp-logo.png" alt="Server Logo" /><h2>{copy.siteName}</h2></div>
-      <div><p>{copy.footer.footerDescription1}</p><p>{copy.footer.footerDescription2}</p><p>{copy.footer.footerDescription3}</p></div>
-      <div className="footer-contact"><span>{copy.common.contact}</span><a href={`mailto:${site.contact}`}>{site.contact}<span aria-hidden="true">↗</span></a></div>
-    </div>
-    <div className="footer-bottom">
-      <div className="social-links" aria-label={copy.footer.follow}>
-        <a href="https://x.com/official_kgp" target="_blank" rel="noreferrer">X ↗</a>
-        <a href="https://instagram.com/kazamatai_gp" target="_blank" rel="noreferrer">Instagram ↗</a>
-        <a href="https://www.youtube.com/@official_kgp" target="_blank" rel="noreferrer">YouTube ↗</a>
-        <a href={site.inviteUrl} target="_blank" rel="noreferrer">Discord ↗</a>
-        <a href="https://note.com/official_kgp" target="_blank" rel="noreferrer">note ↗</a>
-      </div>
-      <span>© 2025 - 2026 {copy.siteName}. {copy.footer.rights}</span>
-    </div>
-  </footer>;
+    const onPop = () => onNavigate(window.location.pathname);
+    document.addEventListener('click', onClick);
+    window.addEventListener('popstate', onPop);
+    return () => { document.removeEventListener('click', onClick); window.removeEventListener('popstate', onPop); };
+  }, [onNavigate]);
 }
 
 function App() {
@@ -233,11 +75,9 @@ function App() {
   const [pathname, setPathname] = useState(window.location.pathname);
   const copy = dictionaries[language];
   const route = resolveRoute(pathname);
-  useEffect(() => {
-    const updatePath = () => setPathname(window.location.pathname);
-    window.addEventListener('popstate', updatePath);
-    return () => window.removeEventListener('popstate', updatePath);
-  }, []);
+  useClientNavigation(setPathname);
+  useSpotlight();
+
   useEffect(() => {
     localStorage.setItem('kgp-language', language);
     document.documentElement.lang = language;
@@ -247,8 +87,9 @@ function App() {
       terms: '利用規約', privacy: 'プライバシーポリシー', preview: 'プレビュー認証',
       iroha: '風真いろは プロフィール', irohaMusic: '風真いろは 音楽', irohaStreams: '風真いろは 配信', notFound: copy.common.notFound,
     };
-    document.title = `${titles[route.name]} | ${copy.siteName}`;
+    document.title = route.name === 'home' ? `${copy.siteName} | Kazamatai Community` : `${titles[route.name]} | ${copy.siteName}`;
   }, [copy, language, route.name]);
+
   const page = (() => {
     switch (route.name) {
       case 'home': return <HomePage copy={copy} language={language} inviteUrl={site.inviteUrl} />;
@@ -268,12 +109,20 @@ function App() {
       case 'notFound': return <NotFoundPage copy={copy} />;
     }
   })();
-  return <>
-    <OpeningScreen /><ScrollRevealObserver /><a className="skip-link" href="#main-content">{copy.common.skip}</a>
-    <Header route={route} copy={copy} language={language} onLanguageChange={setLanguage} />
-    <main id="main-content" className="page-transition" key={pathname}>{page}</main>
+
+  return <MotionConfig reducedMotion="user">
+    <Backdrop /><TapLayer /><OpeningScreen />
+    <a className="skip-link" href="#main-content">{copy.common.skip}</a>
+    <Header route={route.name} copy={copy} language={language} onLanguageChange={setLanguage} />
+    <AnimatePresence mode="wait">
+      <motion.main id="main-content" key={pathname}
+        initial={{ opacity: 0, y: 24, filter: 'blur(10px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -16, filter: 'blur(8px)' }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+        {page}
+      </motion.main>
+    </AnimatePresence>
     <Footer copy={copy} />
-  </>;
+  </MotionConfig>;
 }
 
 const root = document.getElementById('app');
